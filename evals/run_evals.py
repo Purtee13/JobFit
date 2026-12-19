@@ -248,11 +248,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", action="store_true", help="Run extraction through the Message Batches API")
     ap.add_argument("--min-recall", type=float, default=None, help="Exit 1 if posting-level blocker recall is below this")
     ap.add_argument("--out", default=str(HERE / "results"))
+    ap.add_argument("--resume-dir", default=None,
+                    help="Resume library to rank (default: JOBFIT_RESUME_DIR / resumes/). "
+                         "Use data/sample_resumes for the synthetic sample postings.")
     args = ap.parse_args(argv)
     args.match = args.match or ("llm" if args.mode == "llm" else "offline")
 
     profile = load_profile()
-    docs = load_library(resume_dir(), profile)
+    docs = load_library(Path(args.resume_dir) if args.resume_dir else resume_dir(), profile)
     labels = load_labels(Path(args.labels), args.limit, args.ids)
     postings = {lb["id"]: (Path(args.postings) / f"{lb['id']}.txt").read_text(encoding="utf-8") for lb in labels}
     stats = {lb["id"]: RunStats() for lb in labels}
