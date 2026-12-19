@@ -1,0 +1,12 @@
+Company: Ridgeline Data
+Title: Data Engineer I
+Location: Atlanta, GA (hybrid)
+
+Requirements:
+- Python, SQL
+- Spark or Airflow
+- AWS
+
+U.S. citizenship is not required for this role, and we are happy to sponsor visas.
+
+Compensation: $105,000 - $125,000

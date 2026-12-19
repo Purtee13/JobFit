@@ -1,0 +1,16 @@
+Company: Quanta Health AI
+Title: AI Engineer, Early Career
+Location: Boston, MA (hybrid)
+
+We sponsor H-1B visas for some roles, but this position is not eligible for visa sponsorship.
+
+What you bring:
+- MS in Computer Science, Machine Learning, or related field
+- Python, PyTorch
+- Experience building with LLMs, RAG and embeddings
+- Evaluation of ML systems
+
+Bonus:
+- Docker, AWS
+
+Salary range: $140,000 - $170,000

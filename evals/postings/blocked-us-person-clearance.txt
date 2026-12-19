@@ -1,0 +1,19 @@
+Company: Northwind Defense Robotics
+Title: Software Engineer, New Grad (Autonomy)
+Location: Arlington, VA
+
+About the role
+You will build autonomy software for ground robots used by government customers.
+
+What you'll need:
+- BS or MS in Computer Science or related field, graduating between December 2025 and August 2027
+- Strong C++ and Python
+- Experience with Linux and ROS
+
+Nice to have:
+- Computer vision or PyTorch experience
+
+Because of export control regulations (ITAR), applicants must be U.S. Persons.
+This position requires an active Top Secret clearance or the ability to obtain one.
+
+Salary: $120,000 - $150,000

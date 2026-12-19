@@ -1,0 +1,14 @@
+Company: Nimbus Vision
+Title: Machine Learning Engineer, New Grad
+Location: Mountain View, CA (hybrid, 3 days a week in office)
+
+Requirements:
+- Python, PyTorch
+- Computer vision and deep learning
+- Docker, AWS
+
+Preferred:
+- Hugging Face, MLOps
+
+Visa sponsorship: Yes
+Salary: $150,000 - $180,000

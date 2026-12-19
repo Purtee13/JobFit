@@ -1,0 +1,19 @@
+Company: Atlas AI
+Title: AI Research Engineer (New Grad)
+Location: San Francisco, CA or Remote (US)
+
+About the role
+Build agents and evaluation frameworks for frontier models.
+
+Requirements:
+- MS or PhD in CS, ML or related field (graduating 2026 or 2027)
+- Strong Python
+- Experience with LLMs, prompt engineering and AI agents
+- Experience building evals
+
+Preferred:
+- RAG, embeddings, FAISS
+- PyTorch
+
+We sponsor visas, including H-1B transfers and STEM OPT.
+Salary: $165,000 - $210,000

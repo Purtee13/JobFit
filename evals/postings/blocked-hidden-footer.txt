@@ -1,0 +1,17 @@
+Company: Helix Aerospace Software
+Title: Junior Software Developer
+Location: Denver, CO
+
+About us
+Helix builds flight software and ground systems. We are proud to sponsor visas for many engineering roles.
+
+Requirements:
+- Bachelor's or Master's in CS or related field
+- Python and C++
+- Linux, Git
+
+Benefits
+Health, dental, 401k match, unlimited PTO.
+
+Equal Opportunity Employer. All qualified applicants will receive consideration without regard to race, color, religion, sex, national origin or citizenship status.
+Note: This specific position involves access to technology controlled under the Export Administration Regulations (EAR); only U.S. persons will be considered.

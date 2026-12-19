@@ -1,0 +1,15 @@
+Company: Maple AI Labs
+Title: Machine Learning Engineer, New Grad
+Location: Toronto, ON, Canada
+
+We support work permits for new graduates.
+
+Requirements:
+- MS in CS or related field
+- Python, PyTorch
+- NLP and LLMs experience
+
+Nice to have:
+- RAG, embeddings, Docker
+
+Salary: CAD $105,000 - $125,000

@@ -1,0 +1,15 @@
+Company: Trellis Learning
+Title: Software Engineer, Early Career (Full Stack)
+Location: Remote (US)
+
+Requirements:
+- TypeScript, React
+- Node.js, REST APIs
+- SQL (PostgreSQL)
+
+Nice to have:
+- Next.js, GraphQL
+- Docker, AWS
+
+We welcome candidates on OPT and STEM OPT and sponsor H-1B.
+Salary: $110,000 - $140,000

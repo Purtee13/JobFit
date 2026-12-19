@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 9 * * *"   # nightly LLM eval subset
+  workflow_dispatch:
+    inputs:
+      llm_eval:
+        description: "Run the 10-posting LLM eval subset"
+        type: boolean
+        default: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-extras
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - name: Offline eval gate (blocker recall >= 95%)
+        run: uv run python -m evals.run_evals --mode offline --min-recall 0.95
+
+  llm-eval:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.llm_eval)
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: LLM eval subset (fails below 95% blocker recall)
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret; skipping"; exit 0; fi
+          uv run python -m evals.run_evals --mode llm --match offline --limit 10 --min-recall 0.95
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/

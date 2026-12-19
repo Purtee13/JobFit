@@ -1,0 +1,13 @@
+Company: Orbit Consulting
+Title: Software Developer Program 2027
+Location: Chicago, IL
+
+This program is for Bachelor's degree candidates only; candidates pursuing advanced degrees will not be considered.
+Sponsorship available for OPT and H-1B.
+
+What we look for:
+- Java or Python
+- SQL
+- Problem solving
+
+Salary: $95,000 - $105,000

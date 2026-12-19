@@ -1,0 +1,15 @@
+Company: Cobalt Cloud
+Title: Software Engineer, University Grad 2027
+Location: Sunnyvale, CA (hybrid, 3 days a week in office)
+
+What you'll need:
+- BS/MS in Computer Science graduating between December 2026 and June 2027
+- Java, Go or C++
+- Distributed systems, data structures and algorithms
+- Kubernetes, Docker
+
+Nice to have:
+- Kafka, Redis
+
+Cobalt will sponsor visas for this role.
+Base pay range: $140,000 - $175,000

@@ -1,0 +1,16 @@
+Company: Brightline Payments
+Title: Software Engineer I (Backend)
+Location: New York, NY (hybrid, 3 days a week in office)
+
+What you'll do
+Build payment APIs used by millions of merchants.
+
+Requirements:
+- Bachelor's degree in Computer Science or equivalent
+- Proficiency in Java or Go
+- Experience with SQL and REST APIs
+- Familiarity with Kafka is a plus
+
+Candidates must be authorized to work in the United States without the need for current or future visa sponsorship.
+
+Compensation: $130,000 - $155,000 base

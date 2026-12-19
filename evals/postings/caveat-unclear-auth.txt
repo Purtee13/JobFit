@@ -1,0 +1,15 @@
+Company: Pinecrest Software
+Title: Full Stack Engineer I
+Location: Austin, TX (hybrid, 2 days a week in office)
+
+Requirements:
+- TypeScript, React, Node.js
+- REST APIs, PostgreSQL
+- Git
+
+Nice to have:
+- Next.js, GraphQL, Docker
+
+Applicants must be legally authorized to work in the United States.
+
+Compensation: $115,000 - $135,000

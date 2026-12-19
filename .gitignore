@@ -1,0 +1,23 @@
+# Personal data: never commit
+profile.yaml
+resumes/
+*.pdf
+!data/sample_resumes/*.pdf
+transcript*
+applications.csv
+traces/
+.env
+
+# Eval outputs (commit the README table instead)
+evals/results/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store

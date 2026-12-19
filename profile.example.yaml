@@ -1,0 +1,21 @@
+# Copy to profile.yaml (gitignored) and fill in your real details.
+name: Alex Sample
+work_authorization: F-1          # STEM OPT eligible, needs H-1B later
+needs_sponsorship_future: true
+us_person: false                 # export control: not a U.S. Person
+us_citizen: false
+clearance_eligible: false        # U.S. clearances require citizenship
+degrees:
+  - {level: MS, field: Computer Science, grad: 2027-05}
+  - {level: BE, field: Computer Engineering, grad: 2025-05}
+gpa: {ms: 3.7}
+locations_ok: [any US]
+max_years_experience: 2          # roles asking for more get a CAVEAT
+honesty_rules:
+  - never claim a skill that is not in a resume file
+  - "Acme Corp internship: team project; own parts = field extraction + OCR"
+resumes:
+  outdated_files: []
+  outdated_markers:
+    - "GPA: 3.5"                 # old GPA wording
+    - "led the entire OCR platform"   # old, overstated internship wording

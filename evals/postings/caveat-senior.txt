@@ -1,0 +1,13 @@
+Company: Stackwise
+Title: Senior Backend Engineer
+Location: Seattle, WA (hybrid)
+
+We sponsor visas.
+
+Requirements:
+- 5+ years of professional backend experience
+- Go or Java, distributed systems
+- Kubernetes, AWS
+- PostgreSQL
+
+Compensation: $180,000 - $230,000

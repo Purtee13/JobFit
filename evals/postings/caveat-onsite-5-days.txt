@@ -1,0 +1,16 @@
+Company: Forge Robotics
+Title: Software Engineer, New Grad
+Location: San Francisco, CA
+
+This role is fully onsite, five days a week in our SF office.
+Visa sponsorship is available.
+
+Requirements:
+- Python and C++
+- Data structures and algorithms
+- Linux
+
+Preferred:
+- Computer vision, PyTorch
+
+Pay range: $150,000 - $185,000

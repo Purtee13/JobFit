@@ -1,0 +1,15 @@
+Company: Lumen Analytics
+Title: Associate Machine Learning Engineer
+Location: Remote (US)
+
+Who we're looking for
+This program is for candidates who graduated between January 2024 and December 2025.
+We sponsor visas for eligible candidates.
+
+Qualifications:
+- Python, PyTorch or TensorFlow
+- Machine learning fundamentals and statistics
+- SQL
+
+Preferred:
+- Experience with LLMs or RAG
