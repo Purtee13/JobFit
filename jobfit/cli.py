@@ -66,6 +66,13 @@ def _emit(report, a) -> None:
         print(f"\nLogged to {path}", file=sys.stderr)
 
 
+def cmd_spend(a: argparse.Namespace) -> int:
+    from . import budget
+
+    print(budget.summary())
+    return 0
+
+
 def cmd_resumes(a: argparse.Namespace) -> int:
     for d in load_library(resume_dir(), load_profile()):
         flag = "  [OUTDATED: " + "; ".join(d.outdated_reasons) + "]" if d.outdated else ""
@@ -94,11 +101,20 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--verbose", action="store_true")
     g.set_defaults(func=cmd_agent)
 
+    sp = sub.add_parser("spend", help="Show API spend against the budget")
+    sp.set_defaults(func=cmd_spend)
+
     r = sub.add_parser("resumes", help="List the resume library")
     r.set_defaults(func=cmd_resumes)
 
     a = ap.parse_args(argv)
-    return a.func(a)
+    from .budget import BudgetExceeded
+
+    try:
+        return a.func(a)
+    except BudgetExceeded as e:
+        print(e, file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

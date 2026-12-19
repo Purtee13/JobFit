@@ -15,6 +15,7 @@ from datetime import date
 
 from pydantic import BaseModel, Field
 
+from . import budget
 from .config import MATCHER_MODEL
 from .llm import add_usage, check_stop, client
 from .resumes import render_numbered
@@ -150,13 +151,13 @@ def match_llm(req: Requirements, docs: list[ResumeDoc], posting: str | None = No
                                                         "seniority", "degree_level"}) + "\n</requirements>\n"
         f"Rank these resumes, best first: {', '.join(shortlist)}"
     )
+    budget.guard(budget.EST_MATCH, "resume matching")
     resp = client().messages.parse(
         model=model, max_tokens=8000, system=system, messages=[{"role": "user", "content": user}],
         output_config={"effort": "medium"}, output_format=_LLMMatch,
     )
+    add_usage(stats, model, resp.usage, "match")
     check_stop(resp)
-    if stats is not None:
-        add_usage(stats, model, resp.usage)
     parsed = resp.parsed_output
     if parsed is None:
         return base

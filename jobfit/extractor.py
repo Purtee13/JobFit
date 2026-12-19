@@ -7,6 +7,7 @@ not the model, makes the eligibility call.
 
 from __future__ import annotations
 
+from . import budget
 from .config import EXTRACTOR_MODEL
 from .heuristic import heuristic_extract
 from .llm import add_usage, check_stop, client
@@ -66,10 +67,10 @@ def normalize(req: Requirements) -> Requirements:
 def extract(posting: str, stats: RunStats | None = None, model: str | None = None) -> Requirements:
     """Extract requirements with Claude (structured output)."""
     kwargs = build_request(posting, model)
+    budget.guard(budget.EST_EXTRACT, "extraction")
     resp = client().messages.parse(output_format=Requirements, **kwargs)
+    add_usage(stats, kwargs["model"], resp.usage, "extract")
     check_stop(resp)
-    if stats is not None:
-        add_usage(stats, kwargs["model"], resp.usage)
     req = resp.parsed_output
     if req is None:
         raise RuntimeError("Extractor returned no parsed output")

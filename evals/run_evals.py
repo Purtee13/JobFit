@@ -23,7 +23,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from jobfit import eligibility, extractor, matcher
+from jobfit import budget, eligibility, extractor, matcher
 from jobfit.config import load_profile, resume_dir
 from jobfit.llm import add_usage, check_stop, client
 from jobfit.report import salary_note, verdict_for
@@ -60,13 +60,14 @@ Blocker types: us_person (citizenship, green card, ITAR/EAR), clearance, sponsor
 
 
 def llm_only(posting: str, profile, stats: RunStats, model: str) -> tuple[str, list[str]]:
+    budget.guard(budget.EST_LLM_ONLY, "llm-only verdict")
     resp = client().messages.parse(
         model=model, max_tokens=2000, output_config={"effort": "low"}, output_format=_LLMVerdict,
         system=LLM_ONLY_PROMPT.format(grad=profile.grad_date),
         messages=[{"role": "user", "content": f"<posting>\n{posting}\n</posting>"}],
     )
+    add_usage(stats, model, resp.usage, "llm-only")
     check_stop(resp)
-    add_usage(stats, model, resp.usage)
     v = resp.parsed_output
     status = v.status.upper() if v and v.status.upper() in STATUSES else "CAVEAT"
     return status, [b for b in (v.blockers if v else []) if b in BLOCKER_TYPES]
@@ -86,6 +87,7 @@ def batch_extract(postings: dict[str, str], model: str | None, stats_by_id: dict
         params = extractor.build_request(text, model)
         params["output_config"] = {**params["output_config"], "format": fmt}
         requests.append({"custom_id": pid, "params": params})
+    budget.guard(budget.EST_EXTRACT * len(requests) / 2, f"batch extraction of {len(requests)} postings")
     batch = client().messages.batches.create(requests=requests)
     print(f"Batch {batch.id} submitted with {len(requests)} postings; polling...", file=sys.stderr)
     while client().messages.batches.retrieve(batch.id).processing_status != "ended":
@@ -97,8 +99,7 @@ def batch_extract(postings: dict[str, str], model: str | None, stats_by_id: dict
             print(f"  {res.custom_id}: {res.result.type}", file=sys.stderr)
             continue
         msg = res.result.message
-        add_usage(stats_by_id[res.custom_id], used_model, msg.usage)
-        stats_by_id[res.custom_id].cost_usd *= 0.5  # batch discount
+        add_usage(stats_by_id[res.custom_id], used_model, msg.usage, "batch extract", discount=0.5)
         text = "".join(b.text for b in msg.content if b.type == "text")
         out[res.custom_id] = extractor.normalize(Requirements.model_validate_json(text))
     return out
@@ -264,6 +265,9 @@ def main(argv: list[str] | None = None) -> int:
     for lb in labels:
         try:
             row = run_one(lb, postings[lb["id"]], args, profile, docs, pre.get(lb["id"]), stats[lb["id"]])
+        except budget.BudgetExceeded as e:
+            print(f"STOPPED: {e}", file=sys.stderr)
+            break
         except Exception as e:  # keep going; a crash counts as a miss
             print(f"  {lb['id']}: ERROR {e}", file=sys.stderr)
             row = {"id": lb["id"], "expected_status": lb["expected_status"], "status": "CAVEAT", "error": str(e),
@@ -276,7 +280,11 @@ def main(argv: list[str] | None = None) -> int:
               f"{'  ' + row['resumes'][0] if row['resumes'] else ''}", file=sys.stderr)
         rows.append(row)
 
+    if not rows:
+        print("No postings were run.", file=sys.stderr)
+        return 1
     m = metrics(rows)
+    print(budget.summary(), file=sys.stderr)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{datetime.now():%Y%m%d-%H%M%S}-{args.mode}"

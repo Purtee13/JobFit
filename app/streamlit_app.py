@@ -12,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 
+from jobfit import budget
+from jobfit.budget import BudgetExceeded
 from jobfit.config import load_profile, resume_dir
 from jobfit.hooks import Tracer
 from jobfit.llm import has_credentials
@@ -36,6 +38,7 @@ with st.sidebar:
     st.subheader("Resume library")
     for d in docs:
         st.markdown(f"{'~~' if d.outdated else ''}`{d.name}`{'~~ outdated' if d.outdated else ''}  \n{d.summary}")
+    st.caption(budget.summary())
     st.caption(f"Profile: {profile.name} · {profile.work_authorization} · grad {profile.grad_date}")
 
 src = st.text_input("Posting URL (optional)")
@@ -49,8 +52,12 @@ if st.button("Screen posting", type="primary", disabled=not (src or text)):
         st.stop()
     mode = "llm" if use_llm else "offline"
     with st.spinner("Screening…"):
-        report = screen(posting, mode=mode, match_mode="llm" if llm_match else "offline",
-                        profile=profile, resumes=docs, tracer=Tracer())
+        try:
+            report = screen(posting, mode=mode, match_mode="llm" if llm_match else "offline",
+                            profile=profile, resumes=docs, tracer=Tracer())
+        except BudgetExceeded as e:
+            st.error(str(e))
+            st.stop()
     st.session_state["report"] = report
     st.session_state["url"] = src
 

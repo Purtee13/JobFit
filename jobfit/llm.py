@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 
+from . import budget
 from .config import cost_usd
 from .schemas import RunStats
 
@@ -23,19 +24,23 @@ def has_credentials() -> bool:
     return os.path.isdir(os.path.expanduser("~/.config/anthropic"))
 
 
-def add_usage(stats: RunStats, model: str, usage) -> None:
-    """Add one response's token usage and cost to `stats`."""
+def add_usage(stats: RunStats | None, model: str, usage, what: str = "api call", discount: float = 1.0) -> float:
+    """Add one response's token usage and cost to `stats` and to the spend ledger. Returns the cost."""
     if usage is None:
-        return
+        return 0.0
     inp = getattr(usage, "input_tokens", 0) or 0
     out = getattr(usage, "output_tokens", 0) or 0
     cr = getattr(usage, "cache_read_input_tokens", 0) or 0
     cw = getattr(usage, "cache_creation_input_tokens", 0) or 0
-    stats.input_tokens += inp
-    stats.output_tokens += out
-    stats.cache_read_tokens += cr
-    stats.cache_write_tokens += cw
-    stats.cost_usd += cost_usd(model, inp, out, cr, cw)
+    cost = cost_usd(model, inp, out, cr, cw) * discount
+    budget.record(cost, what, model)
+    if stats is not None:
+        stats.input_tokens += inp
+        stats.output_tokens += out
+        stats.cache_read_tokens += cr
+        stats.cache_write_tokens += cw
+        stats.cost_usd += cost
+    return cost
 
 
 def check_stop(resp) -> None:

@@ -68,6 +68,9 @@ uv run jobfit agent posting.txt                        # Agent SDK orchestrator
 uv run streamlit run app/streamlit_app.py              # UI
 ```
 
+**Spending cap.** Every paid API call is checked against a local ledger first. A call that could push total
+spend past `JOBFIT_BUDGET_USD` (default $4.50) is refused before it is sent. `uv run jobfit spend` shows the total.
+
 Without `profile.yaml` / `resumes/`, JobFit uses `profile.example.yaml` and the fictional resumes in
 `data/sample_resumes/`.
 

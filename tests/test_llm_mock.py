@@ -41,6 +41,10 @@ def test_extractor_sends_cached_structured_request(monkeypatch):
     assert body["output_config"]["format"]["type"] == "json_schema"
     assert stats.cache_read_tokens == 500 and stats.cost_usd > 0
 
+    from jobfit import budget
+
+    assert budget.spent() == pytest.approx(stats.cost_usd)  # every call lands in the ledger
+
 
 def test_llm_matcher_grounding_drops_fabrication(monkeypatch):
     profile = load_profile(ROOT / "profile.example.yaml")

@@ -27,7 +27,7 @@ from claude_agent_sdk import (
     tool,
 )
 
-from . import eligibility, extractor, matcher
+from . import budget, eligibility, extractor, matcher
 from .config import EXTRACTOR_MODEL, ORCHESTRATOR_MODEL, ROOT, load_profile, resume_dir
 from .hooks import Tracer, agent_hooks, filter_ungrounded
 from .report import salary_note, verdict_for
@@ -119,6 +119,7 @@ def build_server(state: dict):
 
 async def run_agent(posting: str, posting_id: str | None = None, log: bool = False, verbose: bool = False) -> Report:
     t0 = time.perf_counter()
+    budget.guard(budget.EST_AGENT, "agent run")
     state: dict = {"stats": RunStats()}
     tracer = Tracer()
     server, profile, docs = build_server(state)
@@ -142,7 +143,7 @@ async def run_agent(posting: str, posting_id: str | None = None, log: bool = Fal
         hooks=agent_hooks(tracer),
         output_format=OUTPUT_SCHEMA,
         max_turns=20,
-        max_budget_usd=0.50,
+        max_budget_usd=min(budget.EST_AGENT, budget.remaining()),
     )
     result: ResultMessage | None = None
     async for msg in query(prompt=f"Screen this posting:\n<posting>\n{posting}\n</posting>", options=options):
@@ -156,6 +157,7 @@ async def run_agent(posting: str, posting_id: str | None = None, log: bool = Fal
     stats: RunStats = state["stats"]
     if result is not None and result.total_cost_usd:
         stats.cost_usd += result.total_cost_usd
+        budget.record(result.total_cost_usd, "agent orchestrator", ORCHESTRATOR_MODEL)
     req: Requirements = state.get("requirements") or await asyncio.to_thread(extractor.extract, posting, stats)
 
     # Code, not the agent, makes the final eligibility call.

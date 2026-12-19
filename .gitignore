@@ -6,6 +6,7 @@ resumes/
 transcript*
 applications.csv
 traces/
+.jobfit_spend.json
 .env
 
 # Eval outputs (commit the README table instead)
