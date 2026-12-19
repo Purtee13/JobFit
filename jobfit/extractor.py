@@ -7,12 +7,51 @@ not the model, makes the eligibility call.
 
 from __future__ import annotations
 
+from pydantic import ConfigDict, model_validator
+
 from . import budget
 from .config import EXTRACTOR_MODEL
 from .heuristic import heuristic_extract
 from .llm import add_usage, check_stop, client
-from .schemas import Requirements, RunStats
+from .schemas import GradWindow, Requirements, RunStats
 from .skills import canonical
+
+# --------------------------------------------------------------------------
+# Schema sent to the API. Structured outputs allow at most 24 optional and
+# 16 nullable fields per request, and `Requirements` has more of both. So every
+# field is required here, and text the posting does not give comes back as "".
+# --------------------------------------------------------------------------
+
+
+def _strict_schema(schema: dict) -> None:
+    for prop in schema["properties"].values():
+        prop.pop("default", None)
+        if prop.get("anyOf") == [{"type": "string"}, {"type": "null"}]:
+            del prop["anyOf"]
+            prop["type"] = "string"
+    schema["required"] = list(schema["properties"])
+
+
+def _blank_to_none(data):
+    if isinstance(data, dict):
+        return {k: None if isinstance(v, str) and not v.strip() else v for k, v in data.items()}
+    return data
+
+
+class ExtractedGradWindow(GradWindow):
+    model_config = ConfigDict(json_schema_extra=_strict_schema)
+    _blanks = model_validator(mode="before")(_blank_to_none)
+
+
+class ExtractedRequirements(Requirements):
+    model_config = ConfigDict(json_schema_extra=_strict_schema)
+    _blanks = model_validator(mode="before")(_blank_to_none)
+
+    grad_window: ExtractedGradWindow | None = None
+
+    def to_requirements(self) -> Requirements:
+        return Requirements.model_validate(self.model_dump())
+
 
 SYSTEM_PROMPT = """You extract hiring requirements from a job posting into a fixed schema.
 The candidate is an international student on F-1 / STEM OPT who will need H-1B sponsorship later.
@@ -21,6 +60,7 @@ Your output feeds a rule engine that decides eligibility, so accuracy on legal b
 Rules:
 - Only report what the posting says. Use "not_mentioned" when the posting is silent.
 - For every field you set, copy the exact supporting sentence from the posting into its *_quote field. Never paraphrase a quote.
+- Fill every field. Use "" for text the posting does not give and null for numbers or a graduation window it does not give.
 - Read the whole posting, including footers, EEO text and benefits sections: blockers are often hidden there.
 - When the posting contradicts itself (e.g. "we sponsor visas" in the footer but "no sponsorship for this role" in the body), pick the reading that is specific to this role, and if still unclear pick the more restrictive one.
 
@@ -68,13 +108,13 @@ def extract(posting: str, stats: RunStats | None = None, model: str | None = Non
     """Extract requirements with Claude (structured output)."""
     kwargs = build_request(posting, model)
     budget.guard(budget.EST_EXTRACT, "extraction")
-    resp = client().messages.parse(output_format=Requirements, **kwargs)
+    resp = client().messages.parse(output_format=ExtractedRequirements, **kwargs)
     add_usage(stats, kwargs["model"], resp.usage, "extract")
     check_stop(resp)
     req = resp.parsed_output
     if req is None:
         raise RuntimeError("Extractor returned no parsed output")
-    return normalize(req)
+    return normalize(req.to_requirements())
 
 
 def extract_offline(posting: str) -> Requirements:

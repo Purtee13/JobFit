@@ -21,14 +21,6 @@ from .resumes import load_library
 from .tracker import log_application
 
 
-def _load_dotenv() -> None:
-    try:
-        from dotenv import load_dotenv
-    except ImportError:
-        return
-    load_dotenv()
-
-
 def _posting(src: str) -> str:
     return sys.stdin.read() if src == "-" else read_posting(src)
 
@@ -81,7 +73,6 @@ def cmd_resumes(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    _load_dotenv()
     ap = argparse.ArgumentParser(prog="jobfit", description="Screen job postings and pick the right resume.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

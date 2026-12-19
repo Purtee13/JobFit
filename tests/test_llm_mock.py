@@ -46,6 +46,38 @@ def test_extractor_sends_cached_structured_request(monkeypatch):
     assert budget.spent() == pytest.approx(stats.cost_usd)  # every call lands in the ledger
 
 
+def _count_limits(schema) -> tuple[int, int]:
+    """(optional fields, nullable/union fields) anywhere in a JSON schema."""
+    optional = unions = 0
+    if isinstance(schema, dict):
+        props = schema.get("properties")
+        if isinstance(props, dict):
+            optional += len(set(props) - set(schema.get("required", [])))
+        unions += "anyOf" in schema or isinstance(schema.get("type"), list)
+    children = schema.values() if isinstance(schema, dict) else schema if isinstance(schema, list) else []
+    for child in children:
+        o, u = _count_limits(child)
+        optional, unions = optional + o, unions + u
+    return optional, unions
+
+
+def test_extractor_schema_fits_api_limits():
+    # The API rejects schemas with more than 24 optional or 16 union-typed fields.
+    optional, unions = _count_limits(anthropic.transform_schema(extractor_mod.ExtractedRequirements))
+    assert optional <= 24 and unions <= 16
+
+
+def test_extractor_blank_strings_become_none(monkeypatch):
+    reply = Requirements(company="", sponsorship_quote=" ", title="Engineer").model_dump()
+    reply["grad_window"] = {"start": "2026-05", "end": ""}
+    client = fake_client(json.dumps(reply), [])
+    monkeypatch.setattr(extractor_mod, "client", lambda: client)
+    req = extractor_mod.extract("x")
+    assert type(req) is Requirements
+    assert req.company is None and req.sponsorship_quote is None and req.title == "Engineer"
+    assert req.grad_window.start == "2026-05" and req.grad_window.end is None
+
+
 def test_llm_matcher_grounding_drops_fabrication(monkeypatch):
     profile = load_profile(ROOT / "profile.example.yaml")
     docs = load_library(ROOT / "data" / "sample_resumes", profile)

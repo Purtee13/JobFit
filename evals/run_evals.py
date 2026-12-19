@@ -81,7 +81,7 @@ def llm_only(posting: str, profile, stats: RunStats, model: str) -> tuple[str, l
 def batch_extract(postings: dict[str, str], model: str | None, stats_by_id: dict[str, RunStats]) -> dict[str, Requirements]:
     from anthropic.lib._parse._transform import to_json_output_format
 
-    fmt = to_json_output_format(Requirements)
+    fmt = to_json_output_format(extractor.ExtractedRequirements)
     requests = []
     for pid, text in postings.items():
         params = extractor.build_request(text, model)
@@ -101,7 +101,7 @@ def batch_extract(postings: dict[str, str], model: str | None, stats_by_id: dict
         msg = res.result.message
         add_usage(stats_by_id[res.custom_id], used_model, msg.usage, "batch extract", discount=0.5)
         text = "".join(b.text for b in msg.content if b.type == "text")
-        out[res.custom_id] = extractor.normalize(Requirements.model_validate_json(text))
+        out[res.custom_id] = extractor.normalize(extractor.ExtractedRequirements.model_validate_json(text).to_requirements())
     return out
 
 

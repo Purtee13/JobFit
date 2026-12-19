@@ -6,10 +6,15 @@ import os
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
 
 from .schemas import Profile
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Every entry point (CLI, evals, UI, MCP server) imports this module, so .env is read once, here,
+# before the overrides below. Variables already set in the shell win.
+load_dotenv(ROOT / ".env")
 
 # Model routing: a small, fast model reads postings; a stronger one orchestrates and matches.
 EXTRACTOR_MODEL = os.environ.get("JOBFIT_EXTRACTOR_MODEL", "claude-haiku-5-5")
