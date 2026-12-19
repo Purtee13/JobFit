@@ -80,6 +80,8 @@ if report:
         best = report.match.best
         st.subheader(f"Resume pick: {best.resume} ({best.score}/100)")
         st.write(best.rationale)
+        for w in best.warnings:
+            st.warning(w)
         if len(report.match.ranked) > 1:
             st.caption("Ranking: " + ", ".join(f"{m.resume} ({m.score})" for m in report.match.ranked))
         with st.expander("Evidence (resume:line)", expanded=True):

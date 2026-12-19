@@ -68,6 +68,7 @@ def cmd_spend(a: argparse.Namespace) -> int:
 def cmd_resumes(a: argparse.Namespace) -> int:
     for d in load_library(resume_dir(), load_profile()):
         flag = "  [OUTDATED: " + "; ".join(d.outdated_reasons) + "]" if d.outdated else ""
+        flag += "".join(f"\n    ! {w}" for w in d.warnings)
         print(f"{d.name:40s} {d.modified}  {d.summary}{flag}")
     return 0
 

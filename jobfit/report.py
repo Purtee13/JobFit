@@ -43,6 +43,10 @@ def to_markdown(r: Report) -> str:
     if r.match and r.match.best:
         best = r.match.best
         out += ["## Resume pick", f"**{best.resume}** (score {best.score}/100). {best.rationale}", ""]
+        for w in best.warnings:
+            out.append(f"- ⚠️ {w}")
+        if best.warnings:
+            out.append("")
         if len(r.match.ranked) > 1:
             runner = r.match.ranked[1]
             out.append(f"Runner-up: {runner.resume} ({runner.score}/100)")

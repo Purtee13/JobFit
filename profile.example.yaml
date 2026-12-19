@@ -8,7 +8,7 @@ clearance_eligible: false        # U.S. clearances require citizenship
 degrees:
   - {level: MS, field: Computer Science, grad: 2027-05}
   - {level: BE, field: Computer Engineering, grad: 2025-05}
-gpa: {ms: 3.7}
+gpa: {ms: 3.7}                    # resumes showing any other GPA get a warning; add be: if you list it
 locations_ok: [any US]
 max_years_experience: 2          # roles asking for more get a CAVEAT
 honesty_rules:

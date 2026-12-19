@@ -74,3 +74,21 @@ def test_filter_ungrounded():
 def test_redaction():
     s = redact({"x": "mail a.b@c.com or call (555) 010-2030, SSN 123-45-6789"})["x"]
     assert "@" not in s and "555" not in s and "6789" not in s
+
+
+def test_gpa_precision_matching():
+    from jobfit.resumes import gpa_matches
+
+    assert gpa_matches("3.667", 3.667) and gpa_matches("3.67", 3.667) and gpa_matches("3.7", 3.667)
+    assert not gpa_matches("3.6", 3.667) and not gpa_matches("3.65", 3.667)
+
+
+def test_old_gpa_is_warned(tmp_path):
+    (tmp_path / "Resume_x.md").write_text("Jane\nMS Computer Science, GPA: 3.60\nPython projects\n")
+    (tmp_path / "Resume_y.md").write_text("Jane\nMS Computer Science, GPA: 3.67\nPython projects\n")
+    p = load_profile(ROOT / "profile.example.yaml").model_copy(update={"gpa": {"ms": 3.667}})
+    docs = {d.name: d for d in load_library(tmp_path, p)}
+    assert docs["Resume_x.md"].warnings and "3.60" in docs["Resume_x.md"].warnings[0]
+    assert docs["Resume_y.md"].warnings == []
+    m = match_offline(Requirements(required_skills=["Python"]), list(docs.values()))
+    assert any(r.warnings for r in m.ranked)

@@ -191,6 +191,7 @@ class ResumeDoc(BaseModel):
     lines: list[ResumeLine]
     outdated: bool = False
     outdated_reasons: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list, description="Problems to fix before sending, e.g. an old GPA")
     summary: str = ""
 
     @property
@@ -218,6 +219,7 @@ class ResumeMatch(BaseModel):
     preferred_covered: list[str] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
     rationale: str = ""
+    warnings: list[str] = Field(default_factory=list)
 
 
 class MatchResult(BaseModel):

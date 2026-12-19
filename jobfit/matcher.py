@@ -66,7 +66,7 @@ def score_resume(req: Requirements, doc: ResumeDoc, posting: str | None = None, 
     score = round(55 * r + 20 * p + 12 * rel + 8 * depth + 5 * recency)
     rationale = f"Covers {len(req_cov)}/{len(req.required_skills)} required and {len(pref_cov)}/{len(req.preferred_skills)} preferred skills."
     return ResumeMatch(resume=doc.name, score=min(score, 100), required_covered=req_cov, preferred_covered=pref_cov,
-                       evidence=ev, rationale=rationale)
+                       evidence=ev, rationale=rationale, warnings=doc.warnings)
 
 
 def _gaps(req: Requirements, docs: list[ResumeDoc]) -> list[str]:
@@ -173,8 +173,10 @@ def match_llm(req: Requirements, docs: list[ResumeDoc], posting: str | None = No
         dropped.extend(bad)
         req_cov = [s for s in req.required_skills if any(e.requirement.lower() == s.lower() or mentions(s, e.quote) for e in kept)]
         pref_cov = [s for s in req.preferred_skills if any(e.requirement.lower() == s.lower() or mentions(s, e.quote) for e in kept)]
+        doc = next(d for d in pool if d.name == item.resume)
         ranked.append(ResumeMatch(resume=item.resume, score=item.score, required_covered=req_cov,
-                                  preferred_covered=pref_cov, evidence=kept, rationale=item.rationale))
+                                  preferred_covered=pref_cov, evidence=kept, rationale=item.rationale,
+                                  warnings=doc.warnings))
     ranked.sort(key=lambda m: -m.score)
     seen = {m.resume for m in ranked}
     ranked += [m for m in base.ranked if m.resume not in seen]

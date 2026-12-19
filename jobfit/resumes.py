@@ -42,8 +42,31 @@ def load_resume(path: Path, profile: Profile | None = None) -> ResumeDoc:
             if marker.lower() in low:
                 reasons.append(f"contains outdated wording: {marker!r}")
         doc.outdated, doc.outdated_reasons = bool(reasons), reasons
+        doc.warnings = gpa_warnings(doc, profile)
     doc.summary = summarize(doc)
     return doc
+
+
+_GPA = re.compile(r"GPA\s*[:\-]?\s*([0-4]\.\d{1,3})(?!\s*/\s*(?:10|100))", re.IGNORECASE)
+
+
+def gpa_matches(shown: str, actual: float) -> bool:
+    """True when `shown` is `actual` written to the shown precision (3.667 may appear as 3.67 or 3.7)."""
+    decimals = len(shown.split(".")[1])
+    return round(actual, decimals) == float(shown)
+
+
+def gpa_warnings(doc: ResumeDoc, profile: Profile) -> list[str]:
+    """Flag any GPA on the resume that does not match a GPA in the profile."""
+    if not profile.gpa:
+        return []
+    out = []
+    for ln in doc.lines:
+        for m in _GPA.finditer(ln.text):
+            if not any(gpa_matches(m.group(1), g) for g in profile.gpa.values()):
+                current = ", ".join(f"{k.upper()} {v}" for k, v in profile.gpa.items())
+                out.append(f"GPA {m.group(1)} at {doc.name}:{ln.id} does not match your profile ({current}); update before sending")
+    return out
 
 
 def summarize(doc: ResumeDoc) -> str:
