@@ -39,7 +39,7 @@ def sentences(text: str) -> list[str]:
 
 
 def _norm(s: str) -> str:
-    s = s.lower().replace("’", "'").replace("–", "-").replace("—", "-")
+    s = s.lower().replace("’", "'").replace("–", "-").replace("—", "-").replace("\u2011", "-").replace("\u2010", "-")
     s = re.sub(r"\bu\.\s?s\.?(?=\s|$|,|\))", "us", s)
     s = s.replace("united states", "us")
     return re.sub(r"\s+", " ", s)
@@ -102,6 +102,8 @@ def _sponsorship(sents: list[tuple[str, str]], req: Requirements) -> None:
                 offer("available", orig)
         elif re.search(_WORK_AUTH, s):
             offer("ambiguous", orig)
+    if best and best[1] == "ambiguous" and opt_accepted(sents):
+        best = None
     if best:
         req.sponsorship, req.sponsorship_quote = best[1], _clip(best[2])  # type: ignore[assignment]
 
@@ -116,15 +118,37 @@ _CITIZEN_OR_GC = r"citizens? (?:or|and/or|,) (?:a )?(?:lawful |us )?permanent re
 _CLEARANCE = r"security clearance|\bclearance\b|top secret|\bts/sci\b|\bts-sci\b|secret clearance|public trust|polygraph|\bdod\b secret"
 
 
-def _citizenship(sents: list[tuple[str, str]], req: Requirements) -> None:
-    order = {"us_citizen": 3, "us_person": 2, "citizen_or_green_card": 1}
+_OPT_ACCEPTED = re.compile(r"\b(?:f-?1|stem opt|opt|cpt)\b(?![- ](?:in|out)\b)")
+_NEGATION = re.compile(r"\b(?:not|no|unable|cannot|can't|won't|ineligible|excluding|except)\b")
+_INLINE_PREF = re.compile(r"preferred|a plus|nice[- ]to[- ]have|bonus|desired|advantageous")
+
+
+def opt_accepted(sents: list[tuple[str, str]]) -> str | None:
+    """The sentence that lists F-1 / OPT as an accepted work authorization, if any."""
+    for orig, s in sents:
+        if _OPT_ACCEPTED.search(s) and not _NEGATION.search(s) and not any(re.search(p, s) for p in _SPONSOR_NEVER):
+            return orig
+    return None
+
+
+def _citizenship(sents: list[tuple[str, str]], req: Requirements, pref: set[str] | None = None) -> None:
+    pref = pref or set()
+    order = {"us_citizen": 3, "us_person": 2, "citizen_or_green_card": 1, "preferred": 0}
     best: tuple[int, str, str] | None = None
     for orig, s in sents:
         if _NEGATED_REQ.search(s):
             continue
         for value, pat in (("us_citizen", _CITIZEN_ONLY), ("us_person", _US_PERSON), ("citizen_or_green_card", _CITIZEN_OR_GC)):
-            if re.search(pat, s) and (best is None or order[value] > best[0]):
+            if not re.search(pat, s):
+                continue
+            if value != "us_person" and (orig in pref or (_INLINE_PREF.search(s) and not re.search(r"required|must", s))):
+                value = "preferred"
+            if best is None or order[value] > best[0]:
                 best = (order[value], value, orig)
+    opt = opt_accepted(sents)
+    if opt and (best is None or best[1] in ("citizen_or_green_card", "preferred")):
+        # "Eligible: F-1 OPT, STEM OPT, H-4 EAD, Green Card, U.S. Citizens" is an open list, not a restriction.
+        best = (0, "none", opt)
     if best:
         req.citizenship, req.citizenship_quote = best[1], _clip(best[2])  # type: ignore[assignment]
 
@@ -175,7 +199,11 @@ def _dates(s: str) -> list[tuple[int, int | None]]:
 def _grad_window(sents: list[tuple[str, str]], req: Requirements, today: date | None = None) -> None:
     today = today or date.today()
     for orig, s in sents:
-        if not re.search(r"graduat|class of|degree (?:conferred|completion|completed)|completing (?:your|a) degree", s):
+        if not re.search(
+            r"graduat|class of|degree (?:conferred|completion|completed)|completing (?:your|a) degree"
+            r"|completion of (?:their|your|the) degree|available to (?:start|join)[^.]{0,40}full[- ]time[^.]{0,20}between",
+            s,
+        ):
             continue
         m = re.search(r"graduated (?:with)?in the (?:last|past) (\d+|one|two|three) (month|year)s?", s)
         if m:
@@ -213,6 +241,14 @@ def _grad_window(sents: list[tuple[str, str]], req: Requirements, today: date | 
 
 
 def _degree(sents: list[tuple[str, str]], req: Requirements) -> None:
+    for orig, s in sents:
+        if re.search(
+            r"(?:currently |actively )?enrolled in (?:a |an )?(?:bachelor'?s?|undergraduate|b\.?s\.?)"
+            r"|(?:currently |actively )enrolled undergraduates?|undergraduate students? only",
+            s,
+        ):
+            req.degree_level, req.degree_quote = "BS_enrolled", _clip(orig)
+            return
     for orig, s in sents:
         if re.search(
             r"bachelor'?s?(?: degree)? (?:candidates )?only|\bbs only\b|undergraduate (?:students|degree) only"
@@ -299,7 +335,7 @@ def _location(sents: list[tuple[str, str]], req: Requirements) -> None:
             req.work_mode, req.onsite_days, req.onsite_quote = "onsite", 5, _clip(orig)
             return
     for orig, s in sents:
-        if re.search(r"\bhybrid\b", s):
+        if re.search(r"\bhybrid\b(?! (?:cloud|multi-?cloud|it\b|infrastructure|environments?|platforms?|ai\b|search|models?|approach|architectures?|data))", s):
             req.work_mode, req.onsite_quote = "hybrid", _clip(orig)
             return
         if re.search(r"\b(?:fully |100% )?remote\b", s) and not re.search(r"not remote|no remote", s):
@@ -332,8 +368,43 @@ def _salary(sents: list[tuple[str, str]], req: Requirements) -> None:
             return
 
 
-_PREF_HDR = re.compile(r"preferred|nice to have|bonus|pluses|a plus|good to have|desired|extra credit", re.IGNORECASE)
-_REQ_HDR = re.compile(r"requirement|qualification|what you'?ll need|what we'?re looking for|you have|you bring|must have|skills|about you|who you are", re.IGNORECASE)
+_PREF_HDR = re.compile(r"preferred|nice[- ]to[- ]have|bonus|pluses|a plus|good[- ]to[- ]have|desired|extra credit", re.IGNORECASE)
+_REQ_HDR = re.compile(r"requirement|qualification|what you'?ll need|what we'?re looking for|you have|you bring|must[- ]have|skills|about you|who you are", re.IGNORECASE)
+_OTHER_HDR = re.compile(r"about|benefit|perks|company|team|who we are|role|responsibilit|what you'?ll do", re.IGNORECASE)
+
+
+def _header_kind(raw: str, line: str) -> str | None:
+    """'preferred', 'required' or 'other' when the line is a section heading, else None."""
+    explicit = line.endswith(":") or raw.lstrip().startswith("#") or (line.isupper() and len(line) > 5 and not find_skills(line))
+    # Pasted postings often lose the colon: "Nice-to-Have Qualifications" on its own line.
+    bare = (not _BULLET.match(raw) and len(line.split()) <= 5 and not line.endswith((".", ",", ";"))
+            and not find_skills(line) and (_PREF_HDR.search(line) or _REQ_HDR.search(line)))
+    if len(line) >= 60 or not (explicit or bare):
+        return None
+    if _PREF_HDR.search(line):
+        return "preferred"
+    if _REQ_HDR.search(line):
+        return "required"
+    if _OTHER_HDR.search(line):
+        return "other"
+    return "unknown" if explicit else None
+
+
+def preferred_sentences(text: str) -> set[str]:
+    """Sentences that sit under a nice-to-have / preferred heading."""
+    out: set[str] = set()
+    section = None
+    for raw in text.splitlines():
+        line = _BULLET.sub("", raw).strip()
+        if not line:
+            continue
+        kind = _header_kind(raw, line)
+        if kind:
+            section = kind if kind != "unknown" else section
+            continue
+        if section == "preferred":
+            out.update(sentences(line))
+    return out
 
 
 def _skills(text: str, req: Requirements) -> None:
@@ -344,16 +415,10 @@ def _skills(text: str, req: Requirements) -> None:
         line = _BULLET.sub("", raw).strip()
         if not line:
             continue
-        is_header = len(line) < 60 and (
-            line.endswith(":") or raw.lstrip().startswith("#") or (line.isupper() and len(line) > 5 and not find_skills(line))
-        )
-        if is_header:
-            if _PREF_HDR.search(line):
-                section = "preferred"
-            elif _REQ_HDR.search(line):
-                section = "required"
-            elif re.search(r"about|benefit|perks|company|team|who we are|role|responsibilit|what you'?ll do", line, re.IGNORECASE):
-                section = "other"
+        kind = _header_kind(raw, line)
+        if kind:
+            if kind != "unknown":
+                section = kind
             continue
         if re.match(r"(?:company|title|location|locations|salary|compensation)\s*:", line, re.IGNORECASE):
             continue
@@ -388,7 +453,7 @@ def heuristic_extract(text: str, today: date | None = None) -> Requirements:
     title = _header(text, "title") or first_line
     req = Requirements(company=_header(text, "company"), title=title)
     _sponsorship(sents, req)
-    _citizenship(sents, req)
+    _citizenship(sents, req, preferred_sentences(text))
     _clearance(sents, req)
     _grad_window(sents, req, today)
     _degree(sents, req)

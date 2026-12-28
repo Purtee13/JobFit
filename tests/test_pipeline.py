@@ -47,3 +47,16 @@ def test_mcp_server_lists_tools():
 
     names = {t.name for t in asyncio.run(server.list_tools())}
     assert {"list_resumes", "read_resume", "get_profile", "check_eligibility", "log_application"} <= names
+
+
+def test_silent_sponsorship_note(profile):
+    from jobfit.pipeline import screen
+    r = screen("Title: ML Engineer\nWe build ML systems with Python.", mode="offline", profile=profile, resumes=[])
+    assert r.verdict == "APPLY" and any("does not say whether it sponsors" in n for n in r.notes)
+
+
+def test_cad_pay_with_us_office_note(profile):
+    from jobfit.pipeline import screen
+    text = "Title: SWE\nLocation: New York\nSalary: CAD 70,000 - 90,000"
+    r = screen(text, mode="offline", profile=profile, resumes=[])
+    assert any("CAD" in n for n in r.notes)

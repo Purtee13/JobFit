@@ -22,3 +22,6 @@ dist/
 build/
 *.egg-info/
 .DS_Store
+
+# Real job postings and labels stay private
+evals/real/

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .schemas import EligibilityResult, Report, Requirements, Verdict
+from .schemas import EligibilityResult, Profile, Report, Requirements, Verdict
 
 
 def verdict_for(elig: EligibilityResult) -> Verdict:
@@ -17,6 +17,18 @@ def salary_note(req: Requirements) -> str | None:
         return (f"Posted range {cur} {req.salary_min:,}–{req.salary_max:,}. "
                 f"A reasonable ask is about {cur} {mid:,} (the midpoint), higher if you match most preferred skills.")
     return None
+
+
+def info_notes(req: Requirements, elig: EligibilityResult, profile: Profile) -> list[str]:
+    """Plain-language notes that are not caveats but change how to read the verdict."""
+    notes: list[str] = []
+    if elig.status != "BLOCKED" and profile.needs_sponsorship_future and req.sponsorship == "not_mentioned":
+        notes.append("ℹ️ The posting does not say whether it sponsors visas. No blocker is stated, but that is not a "
+                     "promise of H-1B sponsorship later; ask the recruiter before you rely on it.")
+    if req.salary_currency and req.salary_currency != "USD" and not req.non_us_only:
+        notes.append(f"ℹ️ Pay is listed in {req.salary_currency} but a U.S. location is mentioned; "
+                     "check which country the role is in (OPT covers U.S. jobs only).")
+    return notes
 
 
 _ICON = {"APPLY": "✅ APPLY", "APPLY_WITH_CAVEAT": "⚠️ APPLY WITH CAVEAT", "SKIP": "⛔ SKIP"}

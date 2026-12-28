@@ -61,14 +61,16 @@ Rules:
 - Only report what the posting says. Use "not_mentioned" when the posting is silent.
 - For every field you set, copy the exact supporting sentence from the posting into its *_quote field. Never paraphrase a quote.
 - Fill every field. Use "" for text the posting does not give and null for numbers or a graduation window it does not give.
+- Items under a "nice to have", "preferred" or "bonus" heading are not requirements: never report them as a blocker value.
+- A list of accepted work authorizations that includes F-1, OPT or STEM OPT is not a sponsorship statement: leave sponsorship "not_mentioned" unless the posting also talks about sponsorship or H-1B.
 - Read the whole posting, including footers, EEO text and benefits sections: blockers are often hidden there.
 - When the posting contradicts itself (e.g. "we sponsor visas" in the footer but "no sponsorship for this role" in the body), pick the reading that is specific to this role, and if still unclear pick the more restrictive one.
 
 Field guide:
 - sponsorship: "never" for "no sponsorship now or in the future", "must be authorized to work without sponsorship", "will not sponsor", "this role is not eligible for sponsorship", or "OPT/CPT not accepted". "not_now" only when the posting limits it to the present ("cannot sponsor at this time"). "available" when the posting says it sponsors for this role. "ambiguous" when it only asks for work authorization without saying anything about sponsorship.
-- citizenship: "us_person" for U.S. Person, ITAR, EAR or export-control language. "us_citizen" when only citizens qualify. "citizen_or_green_card" for citizen or permanent resident. Ignore EEO boilerplate such as "without regard to citizenship status". If a sentence says such status is NOT required, do not set it.
+- citizenship: "us_person" for U.S. Person, ITAR, EAR or export-control language. "us_citizen" when only citizens qualify. "citizen_or_green_card" for citizen or permanent resident. "preferred" when citizenship or permanent residency is only listed as a plus or under a nice-to-have / preferred heading. "none" when the posting says it is open regardless of status, or lists F-1, OPT or STEM OPT among accepted work authorizations (even if the same list also names green card holders or citizens). Ignore EEO boilerplate such as "without regard to citizenship status". If a sentence says such status is NOT required, do not set it.
 - clearance: "required" for an active clearance; "obtain" when the candidate must be able or eligible to obtain one (including Public Trust); "preferred" when it is only a plus.
-- degree_level: "BS_only" only when the role excludes candidates with graduate degrees. Otherwise the minimum degree required.
+- degree_level: "BS_enrolled" when the candidate must currently be enrolled in a Bachelor's / undergraduate program (typical of undergrad co-ops and internships). "BS_only" when the role excludes candidates with graduate degrees. Otherwise the minimum degree required.
 - grad_window: graduation months as YYYY-MM. Seasons: spring=05, summer=08, fall/winter=12. "Class of 2026" means 2026-01 to 2026-12.
 - onsite_days: days per week in office. Fully onsite means 5.
 - non_us_only: true only when every listed location is outside the United States.

@@ -207,3 +207,61 @@ def test_footer_blocker_wins_over_general_sponsorship(profile):
     text = ("We are proud to sponsor visas for many roles.\n\nBenefits: health, 401k.\n\n"
             "Note: this position involves EAR-controlled technology; only U.S. persons will be considered.")
     assert status_of(text, profile).blocker_codes == ["us_person"]
+
+
+# ------------------------------------------- cases found in real postings
+
+def test_nice_to_have_citizenship_is_not_a_blocker(profile):
+    text = ("Must-Have Qualifications\n\nBS in Computer Science or a related field\n\n"
+            "Nice-to-Have Qualifications\n\nStrong TypeScript proficiency\n\nUS citizen or permanent resident\n")
+    r = status_of(text, profile)
+    assert r.status == "CAVEAT" and [c.code for c in r.caveats] == ["citizenship_preferred"]
+
+
+def test_inline_preferred_citizenship_is_caveat(profile):
+    r = status_of("U.S. citizenship or permanent residency is a plus.", profile)
+    assert r.blocker_codes == [] and r.caveats[0].code == "citizenship_preferred"
+
+
+def test_required_citizenship_still_blocks_with_preferred_section_elsewhere(profile):
+    text = "Requirements:\n- Must be a U.S. citizen.\nNice to have:\n- Green card holders welcome"
+    assert status_of(text, profile).blocker_codes == ["us_person"]
+
+
+def test_open_work_authorization_list_accepting_opt(profile):
+    text = ("Eligible Work Authorization\n\n* F-1 OPT\n* F-1 STEM OPT\n* H-4 EAD\n* Green Card (GC)\n* U.S. Citizens\n")
+    req = heuristic_extract(text)
+    assert req.citizenship == "none" and req.sponsorship == "not_mentioned"
+    assert check(req, profile, text).status == "ELIGIBLE"
+
+
+def test_opt_not_accepted_still_blocks(profile):
+    text = "OPT candidates are not eligible. Must be a U.S. citizen or green card holder."
+    r = status_of(text, profile)
+    assert "us_person" in r.blocker_codes and "sponsorship" in r.blocker_codes
+
+
+def test_opt_out_is_not_opt(profile):
+    text = "You may opt out of marketing emails. Must be a US citizen or lawful permanent resident."
+    assert status_of(text, profile).blocker_codes == ["us_person"]
+
+
+def test_coop_conversion_window_and_undergrad_enrollment(profile):
+    text = ("This 16\u2011week Co\u2011Op is designed for actively enrolled undergraduate students.\n"
+            "Eligible candidates should also be available to join in a full\u2011time role between December 2027 "
+            "and August 2028 upon successful completion of their degree.\n"
+            "Required technical and professional expertise\n"
+            "Must be actively enrolled in a Bachelor's degree program at the time of application.\n"
+            "Our hybrid cloud platform powers global commerce.")
+    req = heuristic_extract(text)
+    assert (req.grad_window.start, req.grad_window.end) == ("2027-12", "2028-08")
+    assert req.degree_level == "BS_enrolled"
+    assert req.work_mode != "hybrid"
+    assert set(check(req, profile, text).blocker_codes) == {"grad_window", "undergrad_only"}
+
+
+def test_undergrad_enrollment_ok_for_bachelor_student():
+    from jobfit.schemas import Degree, Profile
+    p = Profile(name="Undergrad", degrees=[Degree(level="BS", field="CS", grad="2099-05")])
+    r = check(Requirements(degree_level="BS_enrolled"), p)
+    assert "undergrad_only" not in r.blocker_codes

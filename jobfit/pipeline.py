@@ -14,7 +14,7 @@ from typing import Literal
 from . import eligibility, extractor, matcher
 from .config import load_profile, resume_dir
 from .hooks import Tracer
-from .report import salary_note, verdict_for
+from .report import info_notes, salary_note, verdict_for
 from .resumes import load_library
 from .schemas import Profile, Report, ResumeDoc, RunStats
 
@@ -48,7 +48,7 @@ def screen(posting: str, *, mode: Mode = "llm", match_mode: Mode | None = None, 
     stats.latency_s = time.perf_counter() - t0
     report = Report(posting_id=posting_id, company=req.company, title=req.title, verdict=verdict_for(elig),
                     eligibility=elig, requirements=req, match=match, salary_note=salary_note(req),
-                    stats=stats, mode=mode if mode == match_mode else f"{mode}+{match_mode}-match")
+                    notes=info_notes(req, elig, profile), stats=stats, mode=mode if mode == match_mode else f"{mode}+{match_mode}-match")
     tracer.log("done", verdict=report.verdict, stats=stats.model_dump())
     return report
 

@@ -45,6 +45,9 @@ def check(req: Requirements, p: Profile, posting: str | None = None) -> Eligibil
         block("us_person", "U.S. citizenship required", req.citizenship_quote)
     elif req.citizenship == "citizen_or_green_card" and not (p.us_citizen or p.us_person):
         block("us_person", "U.S. citizen or permanent resident required", req.citizenship_quote)
+    elif req.citizenship == "preferred" and not (p.us_citizen or p.us_person):
+        caveat("citizenship_preferred", "U.S. citizen or permanent resident listed as a plus, not a requirement",
+               req.citizenship_quote)
 
     # --- Security clearance -----------------------------------------------
     if req.clearance in ("required", "obtain") and not p.clearance_eligible:
@@ -78,7 +81,12 @@ def check(req: Requirements, p: Profile, posting: str | None = None) -> Eligibil
             block("grad_window", f"Graduation date {p.grad_date} outside window {window}", req.grad_window_quote)
 
     # --- Degree -------------------------------------------------------------
-    if req.degree_level == "BS_only" and p.highest in ("MS", "PhD"):
+    if req.degree_level == "BS_enrolled" and p.enrolled_in not in (None, "BS"):
+        block("undergrad_only", f"Must be enrolled in a Bachelor's program; you are completing an {p.enrolled_in}",
+              req.degree_quote)
+    elif req.degree_level == "BS_enrolled" and p.enrolled_in is None:
+        block("undergrad_only", "Must be a currently enrolled Bachelor's student", req.degree_quote)
+    elif req.degree_level == "BS_only" and p.highest in ("MS", "PhD"):
         caveat("bs_only", "Bachelor's-only role; you hold or are completing an MS", req.degree_quote)
     elif req.degree_level == "PhD" and p.highest != "PhD":
         caveat("phd_required", "PhD asked for; you are completing an MS", req.degree_quote)

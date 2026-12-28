@@ -30,7 +30,7 @@ from claude_agent_sdk import (
 from . import budget, eligibility, extractor, matcher
 from .config import EXTRACTOR_MODEL, ORCHESTRATOR_MODEL, ROOT, load_profile, resume_dir
 from .hooks import Tracer, agent_hooks, filter_ungrounded
-from .report import salary_note, verdict_for
+from .report import info_notes, salary_note, verdict_for
 from .resumes import load_library, render_numbered
 from .schemas import Report, Requirements, RunStats
 from .tracker import log_application
@@ -163,7 +163,7 @@ async def run_agent(posting: str, posting_id: str | None = None, log: bool = Fal
     # Code, not the agent, makes the final eligibility call.
     elig = eligibility.check(req, profile, posting)
     match = None
-    notes: list[str] = []
+    notes: list[str] = info_notes(req, elig, profile)
     if elig.status != "BLOCKED":
         match = state.get("match") or matcher.match_offline(req, docs, posting)
         out = (result.structured_output if result else None) or {}
