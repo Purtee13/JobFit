@@ -1,0 +1,8 @@
+Company: Quarry Logistics
+Title: Associate Software Developer
+Location: Dallas, TX
+
+Requirements:
+- Java, SQL, AWS
+
+OPT and CPT candidates will not be considered for this role.

@@ -1,0 +1,6 @@
+Company: Thames AI
+Title: Machine Learning Engineer, Graduate
+Location: London, United Kingdom
+
+Requirements:
+- Python, PyTorch, transformers

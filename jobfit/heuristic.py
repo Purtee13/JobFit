@@ -33,7 +33,7 @@ def sentences(text: str) -> list[str]:
         if not line:
             continue
         # Split on sentence ends, but not on "U.S." / "e.g." style abbreviations.
-        parts = re.split(r"(?<![A-Z]\.[A-Z])(?<!\b[A-Z])(?<!e\.g)(?<!i\.e)(?<=[.!?;])\s+(?=[A-Z(\"'])", line)
+        parts = re.split(r"(?<![A-Z]\.[A-Z]\.)(?<!\b[A-Z]\.)(?<!e\.g\.)(?<!i\.e\.)(?<=[.!?;])\s+(?=[A-Z(\"'])", line)
         out.extend(p.strip() for p in parts if p.strip())
     return out
 
@@ -154,12 +154,14 @@ def _citizenship(sents: list[tuple[str, str]], req: Requirements, pref: set[str]
 
 
 def _clearance(sents: list[tuple[str, str]], req: Requirements) -> None:
-    order = {"required": 3, "obtain": 2, "preferred": 1}
+    order = {"required": 3, "obtain": 2, "public_trust": 1, "preferred": 0}
     best: tuple[int, str, str] | None = None
     for orig, s in sents:
         if not re.search(_CLEARANCE, s) or _NEGATED_REQ.search(s):
             continue
-        if re.search(r"preferred|a plus|nice to have|bonus|desired", s) and not re.search(r"required|must", s):
+        if (re.search(r"public trust", s) and not re.search(r"secret|\bts\b|ts/sci|polygraph|security clearance", s)):
+            value = "public_trust"
+        elif re.search(r"preferred|a plus|nice to have|bonus|desired", s) and not re.search(r"required|must", s):
             value = "preferred"
         elif re.search(r"(?:able|ability|eligible|eligibility) to (?:obtain|get|receive)|obtain and maintain|expected to obtain|required to obtain|willing(?:ness)? to obtain|may (?:be required|need) to|sponsor(?:ship)? (?:for|of) (?:a )?clearance", s):
             value = "obtain"
@@ -169,6 +171,22 @@ def _clearance(sents: list[tuple[str, str]], req: Requirements) -> None:
             best = (order[value], value, orig)
     if best:
         req.clearance, req.clearance_quote = best[1], _clip(best[2])  # type: ignore[assignment]
+
+
+_NUM = r"(\d+|one|two|three|four|five|six|seven|eight|ten)"
+
+
+def _residency(sents: list[tuple[str, str]], req: Requirements) -> None:
+    for orig, s in sents:
+        m = re.search(
+            r"(?:lived|resided|residency|residence)[^.]{0,40}\bus\b[^.]{0,30}?(?:for )?(?:at least )?" + _NUM
+            + r"(?: \(\d\))?(?: years?)? (?:out )?of the (?:past|last|previous|preceding) " + _NUM, s)
+        m = m or re.search(r"(?:at least )?" + _NUM + r"(?: \(\d\))? (?:consecutive )?years? of (?:continuous )?us residency", s)
+        if m:
+            g = m.group(1)
+            req.min_us_residency_years = _WORDNUM.get(g) if g in _WORDNUM else int(g)
+            req.residency_quote = _clip(orig)
+            return
 
 
 # --------------------------------------------------------------------------
@@ -320,7 +338,7 @@ def _location(sents: list[tuple[str, str]], req: Requirements) -> None:
             req.locations = [p.strip() for p in re.split(r"[;|/]| or ", orig.split(":", 1)[1]) if p.strip()]
             req.location_quote = _clip(orig)
             loc = _norm(orig.split(":", 1)[1])
-            has_non_us = re.search(_NON_US, loc) is not None
+            has_non_us = re.search(rf"\b(?:{_NON_US})\b", loc) is not None
             has_us = re.search(_US_PLACES, loc) is not None
             req.non_us_only = has_non_us and not has_us
             break
@@ -340,6 +358,10 @@ def _location(sents: list[tuple[str, str]], req: Requirements) -> None:
             return
         if re.search(r"\b(?:fully |100% )?remote\b", s) and not re.search(r"not remote|no remote", s):
             req.work_mode, req.onsite_quote = "remote", _clip(orig)
+            return
+    for orig, s in sents:
+        if re.search(r"(?:able|willing|required|expected) to work on-?site\b|work(?:s|ing)? on-?site (?:at|in) our", s):
+            req.work_mode, req.onsite_days, req.onsite_quote = "onsite", 5, _clip(orig)
             return
 
 
@@ -455,6 +477,7 @@ def heuristic_extract(text: str, today: date | None = None) -> Requirements:
     _sponsorship(sents, req)
     _citizenship(sents, req, preferred_sentences(text))
     _clearance(sents, req)
+    _residency(sents, req)
     _grad_window(sents, req, today)
     _degree(sents, req)
     _experience(sents, req, title)
@@ -468,6 +491,7 @@ BLOCKER_FAMILIES = {
     "us_person": _US_PERSON + "|" + _CITIZEN_ONLY + "|" + _CITIZEN_OR_GC + r"|us citizen",
     "clearance": _CLEARANCE,
     "sponsorship": "|".join(_SPONSOR_NEVER),
+    "residency": r"(?:lived|resided|residency|residence)[^.]{0,40}\bus\b[^.]{0,40}\byears?\b",
 }
 
 

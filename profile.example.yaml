@@ -5,6 +5,7 @@ needs_sponsorship_future: true
 us_person: false                 # export control: not a U.S. Person
 us_citizen: false
 clearance_eligible: false        # U.S. clearances require citizenship
+us_since: 2025-08                # month you started living in the US (for "3 of the past 5 years" rules)
 degrees:
   - {level: MS, field: Computer Science, grad: 2027-05}
   - {level: BE, field: Computer Engineering, grad: 2025-05}

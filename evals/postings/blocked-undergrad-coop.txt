@@ -1,0 +1,10 @@
+Company: Granite Systems
+Title: Software Engineering Co-op (Spring 2027)
+
+This 16-week co-op is designed for actively enrolled undergraduate students.
+
+Required:
+- Must be actively enrolled in a Bachelor's degree program and returning to school after the co-op
+- Python or Java, data structures, Git
+
+Location: Raleigh, NC

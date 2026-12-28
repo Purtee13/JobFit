@@ -1,0 +1,9 @@
+Company: Cirrus Platforms
+Title: Software Engineer, New Grad
+Location: Remote (US)
+
+Our hybrid cloud platform runs workloads for banks and retailers.
+
+Requirements:
+- Go or Python, Kubernetes, Docker
+- We sponsor visas for this role.

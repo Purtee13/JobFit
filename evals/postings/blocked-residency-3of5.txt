@@ -1,0 +1,14 @@
+Company: Harborline Federal Solutions
+Title: Junior Software Engineer
+Location: Baltimore, MD (hybrid)
+
+We build modernization tools for federal health agencies.
+
+Requirements:
+- Java, Spring Boot, SQL
+- Git, Docker
+- Candidates must be able to obtain and maintain a Public Trust clearance
+- Candidates must have lived in the United States 3 out of the past 5 years
+
+Bachelor's degree in Computer Science or a related field.
+Salary: $64,000 - $72,000

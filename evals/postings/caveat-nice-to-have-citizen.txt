@@ -1,0 +1,15 @@
+Company: Quartz Mining AI
+Title: New Grad Software Engineer
+Location: Remote (US)
+
+Must-Have Qualifications
+
+BS in Computer Science or a related field
+
+Strong CS fundamentals
+
+Nice-to-Have Qualifications
+
+Strong TypeScript proficiency
+
+US citizen or permanent resident

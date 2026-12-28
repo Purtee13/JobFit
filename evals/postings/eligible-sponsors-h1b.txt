@@ -1,0 +1,8 @@
+Company: Larkspur AI
+Title: Associate Applied AI Engineer
+Location: San Francisco, CA (hybrid, 2 days a week in office)
+
+We welcome OPT and STEM OPT candidates and will sponsor H-1B visas for this role.
+
+Requirements:
+- Python, LLM APIs, prompt engineering

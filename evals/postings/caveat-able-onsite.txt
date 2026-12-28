@@ -1,0 +1,8 @@
+Company: Orbital Launch Co
+Title: Software Engineer I
+Tucson, Arizona, United States
+
+About You
+* Bachelor's degree in Computer Science or a related field
+* Fluent in Python, C++ or Rust
+* Able to work onsite in Tucson, AZ

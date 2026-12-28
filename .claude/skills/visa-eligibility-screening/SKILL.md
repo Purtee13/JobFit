@@ -23,7 +23,12 @@ a U.S. security clearance.
 | "U.S. citizen required", "citizens only" | Citizenship needed. | BLOCKED (`us_person`) |
 | "U.S. citizen or permanent resident", "green card holders" | Excludes F-1/OPT. | BLOCKED (`us_person`) |
 | "active Secret / Top Secret / TS/SCI clearance" | Clearance needed now. Clearances require citizenship. | BLOCKED (`clearance`) |
-| "ability to obtain a clearance", "may be expected to obtain", "Public Trust" | Still requires citizenship in practice (Public Trust usually does for federal work). | BLOCKED (`clearance`) |
+| "ability to obtain a security clearance", "may be expected to obtain" | Security clearances require citizenship. | BLOCKED (`clearance`) |
+| "Public Trust" (alone) | A background/suitability check, not a security clearance. Non-citizens can often get one, but some agencies limit it, often through a residency rule. | CAVEAT (`public_trust`) |
+| "lived in the U.S. 3 of the past 5 years" | Residency rule common in federal contract work. Compared with `us_since` in the profile. | BLOCKED (`residency`) if too short |
+| "U.S. citizen or permanent resident" under a nice-to-have heading | A preference, not a requirement. | CAVEAT (`citizenship_preferred`) |
+| Accepted-authorization list that includes "F-1 OPT" / "STEM OPT" | Open to OPT; the green-card item in the same list is not a restriction. | none |
+| "currently enrolled in a Bachelor's program" | Undergrad-only co-op or internship. | BLOCKED (`undergrad_only`) for MS students |
 | "clearance a plus / preferred" | Not required. | CAVEAT |
 | "no sponsorship now or in the future", "must be authorized to work without sponsorship", "will not sponsor", "this role is not eligible for sponsorship", "OPT/CPT not accepted" | Employer will not file an H-1B. OPT would end with no path to stay. | BLOCKED (`sponsorship`) |
 | "cannot sponsor at this time" | OPT covers the start; future H-1B unclear. Ask the recruiter. | CAVEAT |

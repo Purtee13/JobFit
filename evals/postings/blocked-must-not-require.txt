@@ -1,0 +1,9 @@
+Company: Copperleaf Health
+Title: Software Engineer I
+Location: Chicago, IL
+
+What you bring:
+- TypeScript, React, Node.js
+- REST APIs
+
+Candidates must not require employer sponsorship now or in the future.

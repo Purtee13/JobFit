@@ -32,7 +32,7 @@ from jobfit.schemas import Report, Requirements, RunStats
 
 HERE = Path(__file__).resolve().parent
 STATUSES = ["BLOCKED", "CAVEAT", "ELIGIBLE"]
-BLOCKER_TYPES = ["us_person", "clearance", "sponsorship", "grad_window"]
+BLOCKER_TYPES = ["us_person", "clearance", "sponsorship", "grad_window", "undergrad_only", "residency"]
 
 
 def load_labels(path: Path, limit: int | None = None, ids: list[str] | None = None) -> list[dict]:
@@ -56,14 +56,16 @@ class _LLMVerdict(BaseModel):
 LLM_ONLY_PROMPT = """You screen job postings for a candidate on F-1 / STEM OPT who will need H-1B sponsorship later,
 is not a U.S. Person, cannot get a security clearance, and graduates with an MS in {grad}.
 Decide: BLOCKED (cannot apply), CAVEAT (can apply with a concern), or ELIGIBLE.
-Blocker types: us_person (citizenship, green card, ITAR/EAR), clearance, sponsorship (no sponsorship now or later), grad_window."""
+Blocker types: us_person (citizenship, green card, ITAR/EAR), clearance, sponsorship (no sponsorship now or later), grad_window,
+undergrad_only (must be enrolled in a Bachelor's program), residency (minimum years living in the U.S.; the candidate
+has lived in the U.S. since {us_since})."""
 
 
 def llm_only(posting: str, profile, stats: RunStats, model: str) -> tuple[str, list[str]]:
     budget.guard(budget.EST_LLM_ONLY, "llm-only verdict")
     resp = client().messages.parse(
         model=model, max_tokens=2000, output_config={"effort": "low"}, output_format=_LLMVerdict,
-        system=LLM_ONLY_PROMPT.format(grad=profile.grad_date),
+        system=LLM_ONLY_PROMPT.format(grad=profile.grad_date, us_since=profile.us_since or "an unknown date"),
         messages=[{"role": "user", "content": f"<posting>\n{posting}\n</posting>"}],
     )
     add_usage(stats, model, resp.usage, "llm-only")

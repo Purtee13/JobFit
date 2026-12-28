@@ -36,6 +36,7 @@ Clearance = Literal[
     "required",       # active clearance required
     "obtain",         # must be able to obtain / will be expected to obtain
     "preferred",      # nice to have
+    "public_trust",   # Public Trust suitability check only (not a security clearance)
     "not_mentioned",
 ]
 DegreeLevel = Literal[
@@ -79,6 +80,10 @@ class Requirements(BaseModel):
 
     clearance: Clearance = "not_mentioned"
     clearance_quote: str | None = None
+
+    min_us_residency_years: int | None = Field(
+        default=None, description="Years the candidate must have lived in the US, e.g. 3 for '3 of the past 5 years'")
+    residency_quote: str | None = None
 
     degree_level: DegreeLevel = "not_mentioned"
     degree_quote: str | None = None
@@ -135,6 +140,7 @@ class Profile(BaseModel):
     us_person: bool = False
     us_citizen: bool = False
     clearance_eligible: bool = False
+    us_since: str | None = Field(default=None, description="Month you started living in the US, YYYY-MM")
     degrees: list[Degree]
     gpa: dict[str, float] = Field(default_factory=dict)
     locations_ok: list[str] = Field(default_factory=lambda: ["any US"])
@@ -146,6 +152,13 @@ class Profile(BaseModel):
     def grad_date(self) -> str:
         """Graduation month of the most recent degree."""
         return max(self.degrees, key=lambda d: _month(d.grad)).grad
+
+    def us_years_by(self, month: str) -> float | None:
+        """Years lived in the US by the given month (YYYY-MM), if us_since is known."""
+        if not self.us_since:
+            return None
+        (y0, m0), (y1, m1) = _month(self.us_since), _month(month)
+        return ((y1 - y0) * 12 + (m1 - m0)) / 12
 
     @property
     def enrolled_in(self) -> str | None:
@@ -170,7 +183,7 @@ class Profile(BaseModel):
 # --------------------------------------------------------------------------
 
 Status = Literal["ELIGIBLE", "CAVEAT", "BLOCKED"]
-BlockerType = Literal["us_person", "citizenship", "clearance", "sponsorship", "grad_window", "undergrad_only"]
+BlockerType = Literal["us_person", "citizenship", "clearance", "sponsorship", "grad_window", "undergrad_only", "residency"]
 
 
 class Finding(BaseModel):

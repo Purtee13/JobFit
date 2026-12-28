@@ -1,0 +1,12 @@
+Company: Vanguard Autonomy
+Title: New Grad Software Engineer
+Location: San Diego, CA
+
+We build autonomy software for defense robotics.
+
+Qualifications:
+- BS or MS in Computer Science, completed or finishing by summer 2027
+- Python, PyTorch
+
+U.S. Person Requirement
+This position requires access to technical data controlled under the International Traffic in Arms Regulations. U.S. persons include U.S. citizens, lawful permanent residents, refugees and asylees. To be hired for this position, you must be a U.S. person.

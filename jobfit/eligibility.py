@@ -58,6 +58,20 @@ def check(req: Requirements, p: Profile, posting: str | None = None) -> Eligibil
         block("clearance", reason, req.clearance_quote)
     elif req.clearance == "preferred" and not p.clearance_eligible:
         caveat("clearance_preferred", "Clearance preferred (you cannot obtain one)", req.clearance_quote)
+    elif req.clearance == "public_trust" and not p.us_citizen:
+        caveat("public_trust", "Public Trust is a background/suitability check, not a security clearance; "
+               "non-citizens can often get one, but some agencies limit it. Ask the recruiter", req.clearance_quote)
+
+    # --- U.S. residency ("lived in the US 3 of the past 5 years") ----------
+    if req.min_us_residency_years and not (p.us_citizen or p.us_person):
+        years = p.us_years_by(p.grad_date)
+        need = req.min_us_residency_years
+        if years is None:
+            caveat("residency_check", f"Requires {need}+ years living in the US; add us_since to your profile",
+                   req.residency_quote)
+        elif years < need:
+            block("residency", f"Requires {need} years of US residency; you will have about {years:.1f} by {p.grad_date}",
+                  req.residency_quote)
 
     # --- Sponsorship --------------------------------------------------------
     if req.sponsorship == "never" and p.needs_sponsorship_future:
@@ -112,6 +126,8 @@ def check(req: Requirements, p: Profile, posting: str | None = None) -> Eligibil
             covered.add("clearance")
         if req.sponsorship in ("never", "not_now"):
             covered.add("sponsorship")
+        if req.min_us_residency_years:
+            covered.add("residency")
         seen: set[str] = set()
         for fam, sentence in scan_blocker_phrases(posting):
             if fam in covered or fam in seen:

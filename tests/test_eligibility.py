@@ -149,7 +149,6 @@ def test_citizenship_blockers(profile, text):
     "Active Top Secret clearance required.",
     "TS/SCI with polygraph.",
     "Candidates may be expected to obtain a security clearance.",
-    "Must be able to obtain and maintain a Public Trust.",
 ])
 def test_clearance_blockers(profile, text):
     assert "clearance" in status_of(text, profile).blocker_codes, text
@@ -265,3 +264,65 @@ def test_undergrad_enrollment_ok_for_bachelor_student():
     p = Profile(name="Undergrad", degrees=[Degree(level="BS", field="CS", grad="2099-05")])
     r = check(Requirements(degree_level="BS_enrolled"), p)
     assert "undergrad_only" not in r.blocker_codes
+
+
+# ------------------------------- Public Trust, residency, onsite, header citizenship
+
+def test_public_trust_is_caveat_not_blocker(profile):
+    r = status_of("Candidates must be able to obtain and maintain a Public Trust clearance.", profile)
+    assert r.blocker_codes == [] and [c.code for c in r.caveats] == ["public_trust"]
+
+
+def test_public_trust_with_secret_still_blocks(profile):
+    assert "clearance" in status_of("Must hold an active Secret clearance or Public Trust.", profile).blocker_codes
+
+
+@pytest.mark.parametrize("text,years", [
+    ("Candidates must have lived in the United States 3 out of the past 5 years.", 3),
+    ("Applicants must have resided in the U.S. for at least three (3) of the last five (5) years.", 3),
+    ("Requires 5 years of continuous US residency.", 5),
+])
+def test_residency_parsing(text, years):
+    assert heuristic_extract(text).min_us_residency_years == years
+
+
+def test_residency_blocks_recent_arrival(profile):
+    p = profile.model_copy(update={"us_since": "2025-08"})
+    text = "Candidates must have lived in the United States 3 out of the past 5 years."
+    r = check(heuristic_extract(text), p, text)
+    assert r.blocker_codes == ["residency"]
+
+
+def test_residency_ok_for_long_resident(profile):
+    p = profile.model_copy(update={"us_since": "2019-08"})
+    text = "Candidates must have lived in the United States 3 out of the past 5 years."
+    assert check(heuristic_extract(text), p, text).status == "ELIGIBLE"
+
+
+def test_residency_unknown_arrival_is_caveat(profile):
+    text = "Candidates must have lived in the United States 3 out of the past 5 years."
+    r = status_of(text, profile)
+    assert [c.code for c in r.caveats] == ["residency_check"]
+
+
+def test_permanent_resident_is_not_residency_rule():
+    assert heuristic_extract("US citizen or permanent resident with 3 years of US experience.").min_us_residency_years is None
+
+
+def test_able_to_work_onsite_is_onsite(profile):
+    text = "About You\n* Fluent in Python\n* Able to work onsite in Tucson, AZ"
+    assert status_of(text, profile).caveats[0].code == "onsite"
+
+
+def test_header_line_citizenship(profile):
+    text = "Citizenship Requirement: Must be a U.S. Citizen\nClearance Requirement: TS/SCI clearance with polygraph"
+    assert set(status_of(text, profile).blocker_codes) == {"us_person", "clearance"}
+
+
+def test_sentence_split_keeps_us_abbreviation():
+    from jobfit.heuristic import sentences
+    assert sentences("Must be a U.S. Citizen. Next one.") == ["Must be a U.S. Citizen.", "Next one."]
+
+
+def test_indianapolis_is_not_india(profile):
+    assert status_of("Location: Indianapolis, IN\nWe sponsor visas.", profile).status == "ELIGIBLE"

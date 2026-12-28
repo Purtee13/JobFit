@@ -1,0 +1,12 @@
+# Keep personal data and local state out of images
+.env
+profile.yaml
+resumes/
+traces/
+applications.csv
+.jobfit_spend.json
+evals/real/
+evals/results/
+.venv/
+.git/
+__pycache__/
