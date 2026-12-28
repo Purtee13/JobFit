@@ -110,20 +110,58 @@ Metrics: blocker recall (posting level and per type) and precision, verdict accu
 resume top-1 / top-2 agreement, fabricated claims, median latency, cost per posting, cache hit rate.
 Results go to `evals/results/` (JSON + Markdown).
 
-**Dataset.** `evals/postings/` currently holds 15 **synthetic** postings (5 blocked, 5 caveat, 5 clean,
-including adversarial footers, double negatives and "we sponsor some roles but not this one"), labeled in
-`evals/labels.jsonl`. They were written while building the rules, so scores on them are a smoke test, not a
-result. Real numbers come from 30+ real, anonymized postings.
+**Datasets.**
 
-### Results
+- `evals/postings/`: 15 **synthetic** postings (5 blocked, 5 caveat, 5 clean, including adversarial footers,
+  double negatives and "we sponsor some roles but not this one"). They were written while building the rules,
+  so scores on them are a smoke test and are run in CI.
+- **Real postings (private, not in this repo):** 28 real early-career SWE / ML postings from December 2026,
+  hand-labeled by the candidate.
+  - **Held-out set (18):** 9 eligible, 1 caveat, 8 blocked (2 clearance, 2 "no sponsorship now or in the
+    future", 2 U.S.-citizen-plus-clearance, 1 ITAR U.S. Person, 1 residency rule). The labels were fixed
+    before JobFit ran in any Claude mode, and no code was changed after seeing them.
+  - **Dev set (10):** used to find and fix bugs (nice-to-have citizenship read as a requirement, "F-1 OPT
+    accepted" lists, undergrad-only co-ops), so they are not counted as results.
 
-| Experiment | Postings | Blocker recall | Verdict acc. | Resume top-2 | Cost / posting | Median latency |
-|---|---|---|---|---|---|---|
-| Offline rules (synthetic samples, smoke test) | 15 | 100% | 100% | 100% | $0 | <0.1 s |
-| 1. LLM-only vs hybrid | _todo_ | | | | | |
-| 2. Haiku vs Sonnet extractor | _todo_ | | | | | |
-| 3. With vs without prompt caching | _todo_ | | | | | |
-| 4. Adversarial postings | _todo_ | | | | | |
+### Results (held-out real postings, n = 18)
+
+| Setup | Verdict acc. | Blocker recall (posting) | Cost / posting | Median latency |
+|---|---|---|---|---|
+| Offline rules only, no API | 94.4% | 100% | $0 | 0.16 s |
+| **Haiku 5.5 extraction + rules (default)** | **100%** | **100%** | **$0.0004** | 2.2 s |
+| Sonnet 5.5 extraction + rules | 100% | 100% | $0.0077 | 2.9 s |
+| Sonnet 5.5 alone, no rules (LLM-only) | 88.9% | 100% | $0.0054 | 2.0 s |
+| Haiku + rules via Message Batches API | 100% | 100% | $0.0002 | minutes (async) |
+| Full run with Sonnet resume matching (10 non-blocked postings) | 100% | n/a | $0.020 (warm cache) | 11 s |
+
+What the experiments show:
+
+1. **Hybrid beats LLM-only.** Sonnet deciding alone was as good at catching blockers, but it made up
+   blockers that were not in the text: it assumed "security clearance" means "U.S. citizen" (us_person
+   precision 60%) and put two clean postings on CAVEAT. With the hybrid, the model only extracts, and code
+   applies the rules, so its answers are reproducible and each one can be traced to a quoted sentence.
+2. **Haiku is enough for extraction.** Haiku + rules matched Sonnet + rules on verdicts at about 1/19 of
+   the cost. Its one difference was an extra "sponsorship" blocker on a posting that was already blocked
+   for ITAR, and that extra blocker did not appear again in the batch run.
+3. **Prompt caching and batching.** About 65% of extraction input tokens were cache hits (the system prompt is
+   cached), and 97% for resume matching, where the whole resume library sits in the cached prefix. The first
+   uncached matching call cost $0.137, and later ones cost about $0.02. The Batches API cut extraction cost by a further 44%.
+4. **Rules alone are a strong free baseline.** The offline rules caught every blocked posting. They missed
+   one onsite caveat ("Able to work onsite" wording) and one of two reasons on a citizen-plus-clearance
+   posting.
+5. **Grounding.** Across the matching runs, 0 fabricated resume claims reached a report; the grounding check
+   dropped 1 claim it could not tie to a resume line.
+
+Total API spend for all real-posting experiments: **$0.58**.
+
+**Limits of these numbers.** 18 postings is a small sample, with only one CAVEAT case and no
+graduation-window case in the held-out set. One posting was right for the wrong reason: JobFit has no
+U.S.-residency rule and blocked it because it read "Public Trust" as a security clearance (Public Trust
+is a suitability check). Resume ranking was not scored, because the candidate reuses and renames
+resumes, so there is no reliable "correct resume" label.
+
+On the 15 synthetic postings, offline rules alone score 100% verdict accuracy and 100% blocker recall
+(CI gate: recall ≥ 95%).
 
 ### Targets
 
