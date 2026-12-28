@@ -38,7 +38,7 @@ jobs:
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret; skipping"; exit 0; fi
           uv run python -m evals.run_evals --mode llm --match offline --limit 10 --min-recall 0.95
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-results
