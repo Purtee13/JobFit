@@ -74,6 +74,15 @@ spend past `JOBFIT_BUDGET_USD` (default $4.50) is refused before it is sent. `uv
 Without `profile.yaml` / `resumes/`, JobFit uses `profile.example.yaml` and the fictional resumes in
 `data/sample_resumes/`.
 
+### Web app
+
+`uv run streamlit run app/streamlit_app.py` opens the app: paste a posting (or click an example), and it shows
+the verdict, the reason with the exact sentence from the posting, the resume to send with proof lines, missing
+skills and salary. Tabs for saved applications, the resume library (with outdated / wrong-GPA flags) and how it
+works. Pasted text is HTML-escaped before display.
+
+<img src="docs/screenshot-apply.png" alt="JobFit app showing an Apply verdict and the best resume" width="49%"> <img src="docs/screenshot-skip.png" alt="JobFit app showing a Skip verdict with the export-control quote" width="49%">
+
 ### MCP server
 
 The same tools are exposed as a standalone MCP server (official MCP Python SDK):
@@ -112,10 +121,10 @@ Results go to `evals/results/` (JSON + Markdown).
 
 **Datasets.**
 
-- `evals/postings/`: 40 **synthetic** postings with fictional companies (17 blocked, 13 caveat, 10 clean). They
+- `evals/postings/`: 50 **synthetic** postings with fictional companies (19 blocked, 15 caveat, 16 clean). They
   cover every rule, plus adversarial wording: footers, double negatives, "we sponsor some roles but not this
   one", EEO "immigration status" boilerplate, "no experience required" next to a TS/SCI line, "hybrid cloud",
-  "opt out", citizenship listed only as nice-to-have, and F-1 OPT accepted next to "Green Card" in the same list.
+  "opt out", "W2 only / no C2C", green card offered as a benefit, citizenship listed only as nice-to-have, and F-1 OPT accepted next to "Green Card" in the same list.
   They were written while building the rules, so scores on them are a regression check run in CI, not a result.
 - **Real postings (private, not in this repo):** 28 real early-career SWE / ML postings from December 2026,
   hand-labeled by the candidate.
@@ -168,12 +177,12 @@ rule compares against `us_since` in the profile, and the offline rules now catch
 postings now count as development data. The table above shows the numbers from before the fix. A second
 held-out set is being collected.
 
-On the 40 synthetic postings, offline rules alone score 100% verdict accuracy and 100% blocker recall.
+On the 50 synthetic postings, offline rules alone score 100% verdict accuracy and 100% blocker recall.
 
 ### CI/CD
 
 - **CI** (`ci.yml`), on every push and pull request: lint (ruff), 100+ unit tests (pytest), then the offline
-  eval on the 40 synthetic postings. The build fails if blocker recall drops below 95%, so a change that makes
+  eval on the 50 synthetic postings. The build fails if blocker recall drops below 95%, so a change that makes
   screening worse cannot merge unnoticed. A nightly job runs a 10-posting Claude eval when an
   `ANTHROPIC_API_KEY` secret is set.
 - **CD** (`release.yml`): when CI passes on `main`, GitHub Actions builds the Docker image, smoke-tests it (an

@@ -1,0 +1,12 @@
+Company: Beacon Avionics
+Title: Embedded Software Engineer I
+Location: Wichita, KS
+
+We are proud to sponsor visas for many of our engineering roles.
+
+Requirements:
+- C, C++, RTOS
+
+Benefits: medical, dental, 401(k).
+
+Due to the nature of our government contracts, applicants must be U.S. citizens.

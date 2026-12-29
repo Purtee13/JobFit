@@ -1,0 +1,8 @@
+Company: Tidal Compute
+Title: ML Infrastructure Engineer I
+Location: Austin, TX (hybrid)
+
+Requirements:
+- Python, CUDA, Kubernetes
+
+Applicants must be authorized to work in the United States. This role does not require access to EAR-controlled technology.

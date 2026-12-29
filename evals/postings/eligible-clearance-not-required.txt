@@ -1,0 +1,9 @@
+Company: Civic Stack
+Title: Software Engineer I
+Location: Washington, DC (hybrid, 2 days a week in office)
+
+Requirements:
+- Python, React
+
+No security clearance is required for this position. U.S. citizenship is not required.
+We sponsor visas.

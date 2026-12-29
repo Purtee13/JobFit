@@ -52,7 +52,9 @@ def _clip(s: str, n: int = 300) -> str:
 _NEGATED_REQ = re.compile(
     r"\b(not required|not a requirement|is not necessary|not needed|no (?:security )?clearance (?:is )?(?:required|needed)"
     r"|does not require|do not require|doesn't require|don't require|without the need for (?:a )?clearance"
-    r"|regardless of (?:citizenship|immigration))"
+    r"|regardless of (?:citizenship|immigration)"
+    # a green card offered as a benefit is not a green-card requirement
+    r"|green card (?:sponsorship|process|application|filing)|sponsor(?:ship)? (?:for |of )?(?:your |a |the )?green cards?)"
 )
 
 # --------------------------------------------------------------------------
